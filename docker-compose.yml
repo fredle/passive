@@ -1,0 +1,79 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: autonomous_income
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+  supervisor:
+    build:
+      context: .
+      dockerfile: supervisor/Dockerfile
+    command: python -m supervisor.schedules
+    env_file: .env
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  crypto_arbitrage:
+    build:
+      context: .
+      dockerfile: modules/crypto_arbitrage/Dockerfile
+    command: python -m modules.crypto_arbitrage.main
+    env_file: .env
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  affiliate_content:
+    build:
+      context: .
+      dockerfile: modules/affiliate_content/Dockerfile
+    command: python -m modules.affiliate_content.main
+    env_file: .env
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  api_reselling:
+    build:
+      context: .
+      dockerfile: modules/api_reselling/Dockerfile
+    command: python -m modules.api_reselling.main
+    env_file: .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  ai_content_licensing:
+    build:
+      context: .
+      dockerfile: modules/ai_content_licensing/Dockerfile
+    command: python -m modules.ai_content_licensing.main
+    env_file: .env
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  domain_flipping:
+    build:
+      context: .
+      dockerfile: modules/domain_flipping/Dockerfile
+    command: python -m modules.domain_flipping.main
+    env_file: .env
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  pgdata:

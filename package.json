@@ -1,0 +1,26 @@
+{
+  "name": "autonomous-income-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multi-module passive income automation platform with Claude-supervised optimisation.",
+  "type": "module",
+  "scripts": {
+    "dev:api-reselling": "node modules/api_reselling/server.js",
+    "deploy:api-reselling:vercel": "vercel deploy modules/api_reselling",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.30.0",
+    "axios": "^1.7.0",
+    "dotenv": "^16.4.0",
+    "express": "^4.21.0",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.12.0",
+    "vercel": "^37.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
